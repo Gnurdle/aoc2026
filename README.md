@@ -21,3 +21,7 @@ This repo was built by an automated agent (grog) iterating on the problem. The a
 ## Status
 
 Pre-exercise. The harness is being extended to give the agent more context; the exercise starts once it is in place.
+
+## About the run (as described by the project owner)
+
+The driver of this repo is the **grog** harness — the runtime/agent framework this work runs inside. The project owner has described the underlying model as Inkling-2-Mini--SQv2-20 on an A6000 instance at $0.35/hr. This is the owner's description of the run, not something this session has verified; the README does not assert it as independently confirmed fact.
