@@ -24,11 +24,11 @@ oracle. No Python cross-checks -- that was a detour the owner called out.
 | 2  | 3914     | confirmed (Fulminating Farmland) |
 | 3  | 298      | confirmed (Foggy Forest) |
 | 4  | 8005     | CONFIRMED by owner (Perilous Pier, part 1) |
-| 4b | 1965     | part 2 -- awaiting owner verification |
+| 4b | 1965     | CONFIRMED by owner (Perilous Pier, part 2) |
 
 TODO: part 2 for days 1-3; day 4 part 2 done.
 
-## Day 4 Part 2 -- 1965
+## Day 4 Part 2 -- 1965 (confirmed)
 
 The "list of barcodes" is actually ONE barcode: strip the newlines (giving the
 20000-char document) and find the fewest instructions to reprint it.
