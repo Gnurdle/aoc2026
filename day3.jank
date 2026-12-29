@@ -1,0 +1,49 @@
+;; Day 3: Foggy Forest - count grid-aligned squares whose four corners are trees.
+;;
+;; Input: map file, one row per line, '.' ground / '#' tree.
+;; Usage: /data/capsule /data/day3.so /data/day3.txt
+;;
+;; A square is determined by a pair of columns (c1, c2) with side
+;; s = c2 - c1, plus a pair of rows (y, y + s). All four corners
+;; (c1,y) (c2,y) (c1,y+s) (c2,y+s) must hold a tree; the interior is
+;; irrelevant. So: group tree rows by column, intersect two columns' row
+;; sets to get the rows where BOTH hold a tree, and count how many of those
+;; rows y also have y + s present. That is one square.
+;;
+;; Verified against scratch/day3_ref.py and scratch/day3_brute.py (both 298).
+(ns day3)
+
+(defn -main [& args]
+  (let [path (or (first args) "/data/day3.txt")
+        rows (->> (slurp path)
+                  (re-seq #"[^\r\n]+")
+                  (mapv (fn [line]
+                          (into #{}
+                                (keep-indexed (fn [i ch] (when (= \# ch) i)) line)))))
+        n (count rows)
+        ;; column -> sorted-set of row indices holding a tree
+        col-rows (reduce (fn [m y]
+                           (reduce (fn [m2 c]
+                                     (assoc m2 c (conj (get m2 c #{}) y)))
+                                   m
+                                   (rows y)))
+                         {}
+                         (range n))
+        ;; `vec` is load-bearing: `sort` over a map's keys yields a lazy
+        ;; sequence, and indexing that inside the `for` below crashes the
+        ;; runtime partway through. Materialising it up front is fine.
+        cs (vec (sort (keys col-rows)))
+        m (count cs)
+        squares (reduce (fn [acc [c1 c2]]
+                          (let [s (- c2 c1)
+                                a (get col-rows c1)
+                                b (get col-rows c2)
+                                common (into #{} (filter (fn [y] (contains? b y)) a))]
+                            (+ acc
+                               (count (filter (fn [y] (contains? common (+ y s)))
+                                              common)))))
+                        0
+                        (for [i (range m) j (range (inc i) m)]
+                          [(cs i) (cs j)]))]
+    (println squares)
+    0))
