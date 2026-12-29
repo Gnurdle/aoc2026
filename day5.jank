@@ -1,0 +1,81 @@
+(ns day5)
+
+;; Day 5: Rhythmic Factory -- sum every number reachable in at most three
+;; button presses, counting each distinct value once.
+;;
+;; The screen starts at 0. Buttons:
+;;   [A]     append A to the displayed value (0 -> A, not "0A")
+;;   [*A]    multiply by A
+;;   [/A]    divide by A, rounded down
+;;   [A->B]  replace every occurrence of digit A with digit B
+;;   [oct]   replace the value with the digits of its octal representation
+;;   [bksp]  remove the rightmost digit (single digit -> 0)
+;;
+;; Values are held as STRINGS throughout: the digit-level operations (append,
+;; replace, octal, backspace) are natural on strings, and the arithmetic ones
+;; (multiply, divide) go through parse-long only when needed.
+;;
+;; Input file: one button per line, e.g. 9 / *9 / /2 / 1->9 / oct / bksp
+;;
+;; Validated against the puzzle's worked example (sum 4268) -- see
+;; scratch/day5_check.jank.
+;;
+;; Usage: /data/capsule /data/day5.so /data/day5.txt
+(ns day5)
+
+(defn parse-btn
+  ;; -> a fn [s] -> next string for button spec b
+  [b]
+  (cond
+    (= b "oct")
+    (fn [s]
+      (if (= "0" s)
+        "0"
+        (loop [v (parse-long s) acc ""]
+          (if (== v 0)
+            (if (= "" acc) "0" acc)
+            (recur (quot v 8) (str (mod v 8) acc))))))
+
+    (= b "bksp")
+    (fn [s]
+      (let [n (count s)]
+        (if (<= n 1) "0" (subs s 0 (dec n)))))
+
+    ;; [*A]
+    (= \* (nth b 0))
+    (let [a (parse-long (subs b 1))]
+      (fn [s] (str (* (parse-long s) a))))
+
+    ;; [/A]
+    (= \/ (nth b 0))
+    (let [a (parse-long (subs b 1))]
+      (fn [s] (str (quot (parse-long s) a))))
+
+    ;; [A->B]
+    (and (>= (count b) 4) (= \- (nth b 1)))
+    (let [a (nth b 0)
+          to (nth b 3)]
+      (fn [s]
+        (apply str (map (fn [ch] (if (= ch a) to ch)) (seq s)))))
+
+    ;; [A] append
+    :else
+    (let [a (nth b 0)]
+      (fn [s] (if (= "0" s) (str a) (str s a))))))
+
+(defn -main [& args]
+  (let [path (or (first args) "/data/day5.txt")
+        btns (->> (slurp path)
+                  (re-seq #"[^\r\n]+")
+                  (map parse-btn)
+                  vec)
+        step (fn [vals] (into #{} (mapcat (fn [f] (map f vals)) btns)))
+        ;; NB: use `into`+`concat`, not `(apply conj s a b c)` -- apply spreads
+        ;; each set in as varargs and you get a set CONTAINING sets.
+        seen (into #{"0"}
+                   (concat (step #{"0"})
+                           (step (step #{"0"}))
+                           (step (step (step #{"0"})))))]
+    (println :count (count seen))
+    (println :sum (reduce + (map parse-long seen)))
+    0))

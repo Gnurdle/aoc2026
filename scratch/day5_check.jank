@@ -1,0 +1,41 @@
+(ns day5-check)
+
+;; Validate the Day 5 solver against the puzzle's worked example.
+;; Buttons [9] [*9] [/2] [1->9] [oct] [bksp] from 0, at most 3 presses.
+;; The page lists 22 distinct values summing to 4268.
+
+(defn parse-btn [b]
+  (cond
+    (= b "oct")
+    (fn [s]
+      (if (= "0" s)
+        "0"
+        (loop [v (parse-long s) acc ""]
+          (if (== v 0)
+            (if (= "" acc) "0" acc)
+            (recur (quot v 8) (str (mod v 8) acc))))))
+    (= b "bksp")
+    (fn [s] (let [n (count s)] (if (<= n 1) "0" (subs s 0 (dec n)))))
+    (= \* (nth b 0))
+    (let [a (parse-long (subs b 1))] (fn [s] (str (* (parse-long s) a))))
+    (= \/ (nth b 0))
+    (let [a (parse-long (subs b 1))] (fn [s] (str (quot (parse-long s) a))))
+    ;; Guard the length before indexing: a bare [9] has no char at index 1.
+    (and (>= (count b) 4) (= \- (nth b 1)))
+    (let [a (nth b 0) to (nth b 3)]
+      (fn [s] (apply str (map (fn [ch] (if (= ch a) to ch)) (seq s)))))
+    :else
+    (let [a (nth b 0)] (fn [s] (if (= "0" s) (str a) (str s a))))))
+
+(def btns (map parse-btn ["9" "*9" "/2" "1->9" "oct" "bksp"]))
+(defn step [vals] (into #{} (mapcat (fn [f] (map f vals)) btns)))
+
+;; into + concat, NOT (apply conj ...) -- apply spreads each set as varargs.
+(def seen (into #{"0"} (concat (step #{"0"}) (step (step #{"0"})) (step (step (step #{"0"}))))))
+
+(def page [0 1 2 4 5 8 9 11 13 36 40 49 81 89 99 119 121 143 729 819 891 999])
+
+(println :count (count seen) "(want" (count page) ")")
+(println :sum (reduce + (map parse-long seen)) "(want 4268)")
+(println :values-match-page
+         (= (sort page) (sort (map parse-long seen))))
