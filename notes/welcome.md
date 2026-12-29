@@ -26,7 +26,7 @@ oracle. No Python cross-checks -- that was a detour the owner called out.
 | 4  | 8005     | CONFIRMED by owner (Perilous Pier, part 1) |
 | 4b | 1965     | CONFIRMED by owner (Perilous Pier, part 2) |
 | 5  | 14771    | CONFIRMED by owner (Rhythmic Factory, part 1) |
-| 5b | 43203833 | part 2 -- awaiting owner verification |
+| 5b | 43203833 | CONFIRMED by owner (Rhythmic Factory, part 2) |
 
 TODO: part 2 for days 1-3; days 4 and 5 done.
 
@@ -121,7 +121,7 @@ smallest valid p. Answer **1965** (the barcode is 20000 chars).
   Clojure-shaped.
 
 
-## Day 5 Part 2 -- 43203833
+## Day 5 Part 2 -- 43203833 (confirmed)
 
 Every number reachable with ANY number of presses, screen capped at four
 digits. A button whose result would need a fifth digit does nothing.
