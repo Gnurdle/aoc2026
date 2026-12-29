@@ -1,0 +1,17 @@
+;; Day 2: Fulminating Farmland - total distance travelled by the robot
+;; Cycle of 6 color waypoints starting at red; an instruction of the current
+;; color means a full lap of 6, otherwise the forward offset mod 6.
+(ns day2)
+
+(defn -main [& args]
+  (let [path (or (first args) "/data/day2.txt")
+        idx {"r" 0 "o" 1 "y" 2 "g" 3 "b" 4 "v" 5}
+        cs (keep (fn [c] (idx (str c))) (slurp path))
+        tot (reduce (fn [acc j]
+                      (let [p (:p acc)]
+                        {:t (+ (:t acc) (if (= j p) 6 (mod (- j p) 6)))
+                         :p j}))
+                    {:t 0 :p 0}
+                    cs)]
+    (println (:t tot))
+    0))

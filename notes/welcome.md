@@ -2,6 +2,17 @@
 
 Created by grog. Put notes, decisions, and handoffs here.
 
+## Status (2026-12-18): exercise running; capsule path verified
+
+- Device was reflashed; kit pushed back to `dinger:/data/`: `capsule`, `libjank-core.so`, `day1a.so`, `day1b.so`, `day2.so`, `day1.txt`, `day2.txt`, `day3.txt` (md5s match local `data/`).
+- All three applets run clean via `/data/capsule /data/<name>.so`:
+  - day1a => **26547168** (172×218×708, most common IDs)
+  - day1b => **44242704** (318×372×374, least common IDs)
+  - day2  => **3914** (Fulminating Farmland, 1076 instructions) — independently re-derived in Python, identical.
+- Applets export `jank_repl_load` / `jank_applet_ns` (built by `jank-cross/tools/armv7-build-applet.py`); capsule (`armv7-build-capsule.py`) dlopens and calls them.
+- day3 input (`data/day3.txt`, 20022 B) staged on device; day3 NOT yet solved.
+- Repo `origin` = https://github.com/Gnurdle/aoc2026.git; commits: 820d6ce (day1a), b0cd49d (day1b), plus README. Uncommitted: day1a.jank rewritten to capsule form + new files (day2.jank/day2.so/capsule/data day2+day3) — needs a commit + push.
+
 ## Status (2026-12-16): pre-exercise
 
 - Project: solve Advent of Code 2026 with jank (ClojureNative) on am335x (armv7hf, `dinger`, root@dinger).

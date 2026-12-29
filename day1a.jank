@@ -1,5 +1,9 @@
 ;; Day 1A: Dusty Shed - multiply the three most common IDs
-;; Solution runs on device (am335x) via rr-repl-server.sh; each form is its own module,
-;; so everything lives in one let.
-(let [f (frequencies (map parse-long (re-seq #"\d+" (slurp "/data/day1.txt"))))]
-  (reduce * (map first (take 3 (sort-by second > (seq f))))))
+;; Solution runs on device (am335x) via rr-repl-server.sh.
+(ns day1a)
+
+(defn -main [& args]
+  (let [f (frequencies (map parse-long (re-seq #"\d+" (slurp "/data/day1.txt"))))]
+    (let [result (reduce * (map first (take 3 (sort-by second > (seq f)))))]
+      (println result)
+      0)))
