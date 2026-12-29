@@ -1,0 +1,70 @@
+(ns day5b)
+
+;; Day 5 Part 2: every number reachable with ANY number of button presses,
+;; subject to the screen showing at most four digits.
+;;
+;; A button whose result would exceed four digits does nothing -- the display
+;; keeps its old value, which is already in the reachable set, so such results
+;; are simply discarded.
+;;
+;; The reachable set is the least fixed point containing "0" and closed under
+;; every button. Expand from a frontier of not-yet-expanded values so each
+;; value is expanded once; that terminates because the state space is finite.
+;;
+;; Input file: buttons separated by whitespace/newlines, bracketed or bare.
+;;
+;; Usage: /data/capsule /data/day5b.so /data/day5b.txt
+(ns day5b)
+
+(defn parse-btns [doc]
+  (->> (re-seq #"\[[^\]]+\]|\S+" doc)
+       (map (fn [t] (if (and (> (count t) 1) (= \[ (nth t 0)))
+                      (subs t 1 (dec (count t))) t)))
+       (remove (fn [t] (= "" t)))
+       vec))
+
+(defn parse-btn [b]
+  (cond
+    (= b "oct")
+    (fn [s]
+      (if (= "0" s)
+        "0"
+        (loop [v (parse-long s) acc ""]
+          (if (== v 0)
+            (if (= "" acc) "0" acc)
+            (recur (quot v 8) (str (mod v 8) acc))))))
+
+    (= b "bksp")
+    (fn [s] (let [n (count s)] (if (<= n 1) "0" (subs s 0 (dec n)))))
+
+    (= \* (nth b 0))
+    (let [a (parse-long (subs b 1))] (fn [s] (str (* (parse-long s) a))))
+
+    (= \/ (nth b 0))
+    (let [a (parse-long (subs b 1))] (fn [s] (str (quot (parse-long s) a))))
+
+    (and (>= (count b) 4) (= \- (nth b 1)))
+    (let [a (nth b 0) to (nth b 3)]
+      (fn [s] (apply str (map (fn [ch] (if (= ch a) to ch)) (seq s)))))
+
+    :else
+    (let [a (nth b 0)] (fn [s] (if (= "0" s) (str a) (str s a))))))
+
+(defn -main [& args]
+  (let [path (or (first args) "/data/day5b.txt")
+        btns (->> (slurp path) parse-btns (map parse-btn) vec)
+        ;; Four-digit screen: anything that would need a fifth digit is refused.
+        fits? (fn [s] (<= (count s) 4))
+        succ (fn [vals]
+               (into #{}
+                     (remove (fn [v] (not (fits? v)))
+                             (mapcat (fn [f] (map f vals)) btns))))
+        final (loop [seen #{"0"} frontier #{"0"}]
+                (let [new (into #{} (remove (fn [v] (contains? seen v))
+                                            (succ frontier)))]
+                  (if (empty? new)
+                    seen
+                    (recur (into seen new) new))))]
+    (println :count (count final))
+    (println :sum (reduce + (map parse-long final)))
+    0))

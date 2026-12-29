@@ -26,8 +26,9 @@ oracle. No Python cross-checks -- that was a detour the owner called out.
 | 4  | 8005     | CONFIRMED by owner (Perilous Pier, part 1) |
 | 4b | 1965     | CONFIRMED by owner (Perilous Pier, part 2) |
 | 5  | 14771    | CONFIRMED by owner (Rhythmic Factory, part 1) |
+| 5b | 43203833 | part 2 -- awaiting owner verification |
 
-TODO: part 2 for days 1-3 and 5; day 4 part 2 done.
+TODO: part 2 for days 1-3; days 4 and 5 done.
 
 ## Day 5: Rhythmic Factory -- 14771 (confirmed)
 
@@ -118,3 +119,21 @@ smallest valid p. Answer **1965** (the barcode is 20000 chars).
 - `(int "123")` crashes the device server; use `parse-long`.
 - cpp/raw discouraged unless unavoidable; Boost header-only is OK. Keep code
   Clojure-shaped.
+
+
+## Day 5 Part 2 -- 43203833
+
+Every number reachable with ANY number of presses, screen capped at four
+digits. A button whose result would need a fifth digit does nothing.
+
+Reachable set = least fixed point containing "0" and closed under every
+button. Expand from a frontier of not-yet-expanded values so each value is
+expanded once; terminates because the state space is finite (<= 9999).
+
+- 9114 distinct values, sum **43203833**. Verified on dinger (13.5 s).
+- Page example reproduces exactly: 8040 values, sum **35332647**.
+- Cross-checked with `scratch/day5b_alt.jank` (values as INTEGERS, explicit
+  digit-count guard). Both give 9114 / 43203833 on the real input AND both
+  independently give 35332647 on the example. The day-5-part-1 endianness bug
+  (digits-of is least-significant-first; rebuild must NOT reverse) was already
+  fixed here, so the two agreed first time.

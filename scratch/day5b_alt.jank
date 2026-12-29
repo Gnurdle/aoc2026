@@ -1,0 +1,59 @@
+(ns day5b-alt)
+
+;; Independent cross-check of Day 5 part 2, values held as INTEGERS with an
+;; explicit digit-count guard. Structurally different from day5b.jank (strings),
+;; so agreement is evidence rather than a shared bug.
+;;
+;; NB: digits-of returns least-significant-first; rebuild consumes it WITHOUT
+;; reversing (that endianness bug cost time on day 5 part 1).
+
+(defn digits-of [n]
+  (if (== n 0) [0]
+      (loop [v n acc []] (if (== v 0) acc (recur (quot v 10) (conj acc (mod v 10)))))))
+
+(defn ndigits [n] (count (digits-of n)))
+
+(defn rebuild [ds]
+  (loop [d ds acc 0 place 1]
+    (if (empty? d) acc (recur (rest d) (+ acc (* (first d) place)) (* place 10)))))
+
+(defn oct-button [n]
+  ;; digits of the OCTAL representation, read back as base 10
+  (let [od (if (== n 0) [0]
+             (loop [v n acc []] (if (== v 0) acc (recur (quot v 8) (conj acc (mod v 8))))))]
+    (rebuild od)))
+
+(defn append-btn [n a] (if (== n 0) a (+ (* n 10) a)))
+
+(defn parse-btn [b]
+  (cond
+    (= b "oct") (fn [n] (oct-button n))
+    (= b "bksp") (fn [n] (quot n 10))
+    (= \* (nth b 0)) (let [a (parse-long (subs b 1))] (fn [n] (* n a)))
+    (= \/ (nth b 0)) (let [a (parse-long (subs b 1))] (fn [n] (quot n a)))
+    (and (>= (count b) 4) (= \- (nth b 1)))
+    (let [a (parse-long (str (nth b 0))) to (parse-long (str (nth b 3)))]
+      (fn [n] (rebuild (map (fn [x] (if (== x a) to x)) (digits-of n)))))
+    :else
+    (let [a (parse-long (str (nth b 0)))] (fn [n] (append-btn n a)))))
+
+(def doc (slurp "data/day5.txt"))
+(def specs (->> (re-seq #"\[[^\]]+\]|\S+" doc)
+                (map (fn [t] (if (and (> (count t) 1) (= \[ (nth t 0)))
+                               (subs t 1 (dec (count t))) t)))
+                (remove (fn [t] (= "" t))) vec))
+(println :buttons specs)
+
+(def fs (map parse-btn specs))
+;; Apply every button, then drop results needing more than four digits.
+(defn succ [vals]
+  (into #{}
+        (remove (fn [v] (> (ndigits v) 4))
+                (mapcat (fn [f] (map f vals)) fs))))
+
+(def final (loop [seen #{0} frontier #{0}]
+             (let [new (into #{} (remove (fn [v] (contains? seen v)) (succ frontier)))]
+               (if (empty? new) seen (recur (into seen new) new)))))
+
+(println :count (count final))
+(println :sum (reduce + final))
