@@ -21,14 +21,17 @@ oracle. No Python cross-checks -- that was a detour the owner called out.
 |---|---|---|
 | 1a | 26547168 | confirmed (172x218x708, most common IDs) |
 | 1b | 44242704 | confirmed (318x372x374, least common IDs) |
-| 2  | 3914     | confirmed (Fulminating Farmland) |
-| 3  | 298      | confirmed (Foggy Forest) |
+| 2  | 3914     | confirmed (Fulminating Farmland; no part 2) |
+| 3  | 298      | confirmed (Foggy Forest; no part 2) |
 | 4  | 8005     | CONFIRMED by owner (Perilous Pier, part 1) |
 | 4b | 1965     | CONFIRMED by owner (Perilous Pier, part 2) |
 | 5  | 14771    | CONFIRMED by owner (Rhythmic Factory, part 1) |
 | 5b | 43203833 | CONFIRMED by owner (Rhythmic Factory, part 2) |
 
-TODO: part 2 for days 1-3; days 4 and 5 done.
+Days 1-3 are single-part puzzles -- there is no part 2 (owner confirmed).
+Days 4 and 5 are complete. So all eight available stars for days 1-5 are done.
+
+Next up: day 6.
 
 ## Day 5: Rhythmic Factory -- 14771 (confirmed)
 
