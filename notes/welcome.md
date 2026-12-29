@@ -36,3 +36,12 @@ Created by grog. Put notes, decisions, and handoffs here.
   - ~4 s/form latency; keep forms compact.
   - cpp/raw discouraged; Boost header-only OK; keep code Clojure-shaped.
 - rr-repl-server.sh is RUNNING (started 2026-12-16; ready on 127.0.0.1:47381). Stop it if idle: `./rr-repl-server.sh stop`.
+
+## Day 4: Perilous Pier -- 8005
+
+- Part 1 => **8005**, verified on dinger: `/data/capsule /data/day4.so /data/day4.txt` (4.1 s).
+- Rule: a barcode of length n printed from a length-p instruction list has position i written by instruction (mod i p). Period p is valid iff all KNOWN chars sharing a residue mod p agree ('?' matches anything). Each barcode costs the smallest valid p; sum over all barcodes.
+- Validated the rule against all six worked examples on the page (3+2+5+4+1+1=16) via `scratch/day4check.jank` before running it on the real data.
+- Two jank gotchas hit here:
+  - String indexing `(bc i)` is INVALID -- use `(nth bc i)`. Error is "Invalid call to `persistent_string` with 1 args".
+  - My first attempt tracked one "current" color and got nil for most barcodes; period p needs a color PER RESIDUE CLASS (a map), not a single slot. The examples caught it immediately -- that is what they are for.

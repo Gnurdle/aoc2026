@@ -1,0 +1,36 @@
+(ns day4)
+
+;; Day 4: Perilous Pier -- fewest printer instructions to reprint every barcode.
+;;
+;; A barcode of length n is printed by repeating a length-p instruction list,
+;; so position i is written by instruction (mod i p). A period p therefore works
+;; exactly when all KNOWN characters sharing a residue mod p agree; '?' matches
+;; any color. The cost is p, so each barcode costs the SMALLEST valid p.
+;;
+;; Rule validated against all six worked examples on the puzzle page
+;; (3+2+5+4+1+1 = 16) -- see scratch/day4check.jank.
+;;
+;; Usage: /data/capsule /data/day4.so /data/day4.txt
+(ns day4)
+
+(defn -main [& args]
+  (let [path (or (first args) "/data/day4.txt")
+        barcodes (->> (slurp path) (re-seq #"[^\r\n]+") vec)
+        cost (fn [bc]
+               (let [n (count bc)
+                     ok? (fn [p]
+                           (loop [i 0 m {}]
+                             (if (>= i n)
+                               true
+                               (let [ch (nth bc i)]
+                                 (if (= \? ch)
+                                   (recur (inc i) m)
+                                   (let [r (mod i p)
+                                         prev (m r)]
+                                     (cond
+                                       (nil? prev) (recur (inc i) (assoc m r ch))
+                                       (= prev ch) (recur (inc i) m)
+                                       :else false)))))))]
+                 (first (keep (fn [p] (when (ok? p) p)) (range 1 (inc n))))))]
+    (println (reduce + (map cost barcodes)))
+    0))

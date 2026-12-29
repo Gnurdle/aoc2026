@@ -1,0 +1,32 @@
+(ns day4check)
+
+;; Sanity-check the Day 4 rule against the worked examples on the puzzle page.
+;; Expected per-barcode costs: 3 2 5 4 1 1, total 16.
+
+(defn cost [bc]
+  (let [n (count bc)
+        ;; A period p works when every position i is written by instruction
+        ;; (mod i p); so all KNOWN characters sharing a residue mod p must
+        ;; agree. '?' matches anything.
+        ok? (fn [p]
+              (loop [i 0 m {}]
+                (if (>= i n)
+                  true
+                  (let [ch (nth bc i)]
+                    (if (= \? ch)
+                      (recur (inc i) m)
+                      (let [r (mod i p)
+                            prev (m r)]
+                        (cond
+                          (nil? prev) (recur (inc i) (assoc m r ch))
+                          (= prev ch) (recur (inc i) m)
+                          :else false)))))))]
+    (first (keep (fn [p] (when (ok? p) p)) (range 1 (inc n))))))
+
+(def examples ["rgbrgbrgbr" "?rv" "o??v???y" "??bg?v??" "??b?????" "???"])
+(def expected [3 2 5 4 1 1])
+
+(doseq [i (range (count examples))]
+  (println (get examples i) "=>" (cost (get examples i))
+           "(want" (get expected i) ")"))
+(println :total (reduce + (map cost examples)) "(want 16)")
