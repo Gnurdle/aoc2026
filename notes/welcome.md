@@ -25,11 +25,11 @@ oracle. No Python cross-checks -- that was a detour the owner called out.
 | 3  | 298      | confirmed (Foggy Forest) |
 | 4  | 8005     | CONFIRMED by owner (Perilous Pier, part 1) |
 | 4b | 1965     | CONFIRMED by owner (Perilous Pier, part 2) |
-| 5  | 14771    | part 1 -- awaiting owner verification |
+| 5  | 14771    | CONFIRMED by owner (Rhythmic Factory, part 1) |
 
-TODO: part 2 for days 1-3, 5; day 4 part 2 done.
+TODO: part 2 for days 1-3 and 5; day 4 part 2 done.
 
-## Day 5: Rhythmic Factory -- 14771
+## Day 5: Rhythmic Factory -- 14771 (confirmed)
 
 Buttons: [bksp] [0->3] [*6] [7] [oct] [*8] [1] [1->9] [/2]
 BFS to depth 3 from 0, 88 distinct values, sum **14771**. Verified on dinger
