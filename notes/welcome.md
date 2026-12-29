@@ -45,3 +45,37 @@ Created by grog. Put notes, decisions, and handoffs here.
 - Two jank gotchas hit here:
   - String indexing `(bc i)` is INVALID -- use `(nth bc i)`. Error is "Invalid call to `persistent_string` with 1 args".
   - My first attempt tracked one "current" color and got nil for most barcodes; period p needs a color PER RESIDUE CLASS (a map), not a single slot. The examples caught it immediately -- that is what they are for.
+
+## Day 4: DISPUTED -- 8005 vs 5707 (open)
+
+Owner says 8005 is NOT the accepted answer, and suspects **5707** may be
+correct but has not verified (timeout). Do not treat either as final.
+
+The rule itself is solid and is NOT in doubt:
+  - Reproduces all six page examples exactly (3+2+5+4+1+1 = 16).
+  - Confirmed by an independent brute force in jank (scratch/day4brute.jank,
+    day4brute2.jank) that actually simulates the printer: for each period p,
+    enumerate every length-p instruction list over the six colours, print it
+    repeatedly, keep it if output agrees at every known position. Agrees with
+    the residue-class shortcut on every barcode sampled.
+
+So the disagreement is about WHAT IS SUMMED, not how cost is computed.
+
+Two candidate readings:
+  - cost every line of the file        -> 8005  (what I shipped)
+  - cost each UNIQUE barcode once      -> 5707  (owner's current suspicion)
+
+Supporting fact for the dedup reading: the file has 3948 lines but only
+**1968 unique** barcodes. Top duplicates: "??" x240, "???" x140, "????" x107.
+
+STILL AN OPEN DATA QUESTION -- possibly the real cause:
+  data/day4.txt content is EXACTLY 20000 characters (23948 bytes minus 3948
+  newlines). That roundness is implausible by chance; /tmp/day4.txt may be
+  truncated or padded versus the real puzzle input. If the input is wrong,
+  both numbers above are computed on the wrong data and neither will ever
+  match. Re-pull the input before trusting either.
+
+Also unexplained: the Day 4 story says the Elves want a shipment of
+"parabolas", but part 1 never mentions them. Part 2 is probably where they
+appear -- if the number under dispute is a part-2 answer, neither of these
+totals is the right comparison.

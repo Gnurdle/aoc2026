@@ -1,0 +1,27 @@
+(ns day4dup)
+
+;; Is the list of barcodes unique? "make a list of all of the existing
+;; barcodes" -- if the same barcode appears twice it may only need reprinting
+;; once, which would change the total.
+(def bcs (->> (slurp "data/day4.txt") (re-seq #"[^\r\n]+") vec))
+
+(defn cost [bc]
+  (let [n (count bc)
+        ok? (fn [p]
+              (loop [i 0 m {}]
+                (if (>= i n)
+                  true
+                  (let [ch (nth bc i)]
+                    (if (= \? ch)
+                      (recur (inc i) m)
+                      (let [r (mod i p) prev (m r)]
+                        (cond
+                          (nil? prev) (recur (inc i) (assoc m r ch))
+                          (= prev ch) (recur (inc i) m)
+                          :else false)))))))]
+    (first (keep (fn [p] (when (ok? p) p)) (range 1 (inc n))))))
+
+(println :lines (count bcs))
+(println :unique (count (set bcs)))
+(println :total-all-lines (reduce + (map cost bcs)))
+(println :total-unique-only (reduce + (map cost (set bcs))))

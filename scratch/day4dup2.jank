@@ -1,0 +1,10 @@
+(ns day4dup2)
+(def bcs (->> (slurp "data/day4.txt") (re-seq #"[^\r\n]+") vec))
+(println :first-12 (take 12 bcs))
+(println :lines 1960 "->" (take-nth 2 (vec (drop 1950 bcs))))
+;; where does repetition start?
+(println :bc-0 (nth bcs 0))
+(println :bc-1968 (nth bcs 1968))
+(println :bc-1978 (nth bcs 1978))
+(println :last-6 (take-last 6 bcs))
+(println :freq-top (take 5 (sort-by (fn [[k v]] (- v)) (frequencies bcs))))

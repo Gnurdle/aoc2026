@@ -1,0 +1,65 @@
+(ns day4brute)
+
+;; Independent check of the per-barcode cost, by ACTUALLY SIMULATING the
+;; printer instead of reasoning about residue classes.
+;;
+;; For each candidate instruction length p, enumerate every possible length-p
+;; instruction list over the six colours, print it repeatedly to the barcode's
+;; length, and keep the barcode if the output agrees at every known position.
+;; Cost = smallest p that works.
+;;
+;; Brute force is only cheap for short barcodes, so this samples the ones of
+;; length <= 4 and compares against the residue-based cost function.
+
+(def colors [\r \o \y \g \b \v])
+
+(defn cost-residue [bc]
+  (let [n (count bc)
+        ok? (fn [p]
+              (loop [i 0 m {}]
+                (if (>= i n)
+                  true
+                  (let [ch (nth bc i)]
+                    (if (= \? ch)
+                      (recur (inc i) m)
+                      (let [r (mod i p) prev (m r)]
+                        (cond
+                          (nil? prev) (recur (inc i) (assoc m r ch))
+                          (= prev ch) (recur (inc i) m)
+                          :else false)))))))]
+    (first (keep (fn [p] (when (ok? p) p)) (range 1 (inc n))))))
+
+;; Print `instr` (a vector of chars) repeatedly until length n, then compare
+;; against bc at known positions.
+(defn prints-match? [instr bc n]
+  (let [p (count instr)]
+    (loop [i 0]
+      (cond
+        (>= i n) true
+        (let [ch (nth bc i)]
+          (or (= \? ch)
+              (= ch (nth instr (mod i p)))))
+        (recur (inc i))))))
+
+(defn cost-brute [bc]
+  (let [n (count bc)]
+    (first
+      (keep
+        (fn [p]
+          (let [lists (if (= p 1)
+                        (map vector colors)
+                        ;; cartesian power: fold over positions
+                        (reduce (fn [acc _]
+                                  (into [] (for [a acc c colors] (conj a c))))
+                                (map vector colors)
+                                (range (dec p))))]
+            (when (some (fn [instr] (prints-match? instr bc n)) lists) p)))
+        (range 1 (inc n))))))
+
+(def bcs (->> (slurp "data/day4.txt") (re-seq #"[^\r\n]+") vec))
+(def short-bcs (filter (fn [b] (<= (count b) 4)) bcs))
+
+(println :short-count (count short-bcs))
+(println :sample (take 6 short-bcs))
+(doseq [b (take 6 short-bcs)]
+  (println b "residue=" (cost-residue b) "brute=" (cost-brute b)))

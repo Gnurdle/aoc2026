@@ -1,0 +1,19 @@
+(ns day4probe)
+
+;; Probe the real list against the puzzle's example to find where my model
+;; diverges from reality.
+(def bcs (->> (slurp "data/day4.txt") (re-seq #"[^\r\n]+") vec))
+
+(println :barcodes (count bcs))
+(let [all (apply concat (map seq bcs))
+      n (count all)
+      q (count (filter (fn [c] (= \? c)) all))]
+  (println :chars n :unknown q
+           :pct-unknown (float (/ (* 100 q) n))))
+
+;; Distribution of barcode lengths in the real input.
+(println :lengths (frequencies (map count bcs)))
+
+;; How many barcodes are fully illegible / single-colour / etc.
+(println :all-? (count (filter (fn [b] (every? (fn [c] (= \? c)) (seq b))) bcs)))
+(println :no-? (count (filter (fn [b] (not-any? (fn [c] (= \? c)) (seq b))) bcs)))
