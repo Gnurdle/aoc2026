@@ -24,8 +24,29 @@ oracle. No Python cross-checks -- that was a detour the owner called out.
 | 2  | 3914     | confirmed (Fulminating Farmland) |
 | 3  | 298      | confirmed (Foggy Forest) |
 | 4  | 8005     | CONFIRMED by owner (Perilous Pier, part 1) |
+| 4b | 1965     | part 2 -- awaiting owner verification |
 
-TODO: part 2 for days 1-4; only part-1 text has ever been provided.
+TODO: part 2 for days 1-3; day 4 part 2 done.
+
+## Day 4 Part 2 -- 1965
+
+The "list of barcodes" is actually ONE barcode: strip the newlines (giving the
+20000-char document) and find the fewest instructions to reprint it.
+
+Same invariant as part 1, so it was a small change: period p is valid iff no
+two positions i and i+p that are both known hold different colours. Cost =
+smallest valid p. Answer **1965** (the barcode is 20000 chars).
+
+- Validated on the page's example first: strip newlines -> 70 chars, cost 16,
+  and the resulting string matches the page byte for byte
+  (`scratch/day4b_check.jank`).
+- Two formulations agree on the real data: `day4b.jank` scans adjacent pairs
+  (i, i+p); `scratch/day4b_alt.jank` groups by residue class mod p and requires
+  one known colour per class (the part-1 rule). Both give 1965.
+- Runs on dinger in 3.6 s: `/data/capsule /data/day4b.so /data/day4b.txt`
+  (prints the length 20000 then the cost).
+- jank gotcha: `recur` cannot appear in a `cond` test -- "invalid recur
+  position". Hoist the comparison into a `let` binding and branch on that.
 
 ## Day 4: Perilous Pier -- 8005
 

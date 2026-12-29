@@ -1,0 +1,26 @@
+(ns day4b-alt)
+
+;; Second formulation of the part-2 rule, structurally different from day4b.jank.
+;; day4b.jank scans adjacent pairs (i, i+p). This one groups positions by
+;; residue class mod p and requires all KNOWN colours within each class to be
+;; a single colour -- the same invariant part 1 uses. Agreement is evidence.
+
+(def path "data/day4b.txt")
+(def bc (apply str (re-seq #"[^\r\n]+" (slurp path))))
+(def n (count bc))
+(println :len n)
+
+(defn valid? [p]
+  (loop [i 0 m {}]
+    (if (>= i n)
+      true
+      (let [ch (nth bc i)]
+        (if (= \? ch)
+          (recur (inc i) m)
+          (let [r (mod i p) prev (m r)]
+            (cond
+              (nil? prev) (recur (inc i) (assoc m r ch))
+              (= prev ch) (recur (inc i) m)
+              :else false)))))))
+
+(println :cost (first (keep (fn [p] (when (valid? p) p)) (range 1 (inc n)))))

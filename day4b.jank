@@ -1,0 +1,32 @@
+(ns day4b)
+
+;; Day 4 Part 2: the "list of barcodes" is actually ONE barcode. Strip the
+;; newlines and find the fewest instructions to reprint it.
+;;
+;; Same rule as part 1: period p is valid iff no two positions i and i+p that
+;; are both known hold different colours; '?' matches anything. Cost = smallest
+;; valid p. (Checked against the page's example: length 70, cost 16.)
+;;
+;; Usage: /data/capsule /data/day4b.so /data/day4b.txt
+(ns day4b)
+
+(defn -main [& args]
+  (let [path (or (first args) "/data/day4b.txt")
+        bc (apply str (re-seq #"[^\r\n]+" (slurp path)))
+        n (count bc)
+        ;; Walk i upward; at each i compare (nth bc i) with (nth bc (+ i p)).
+        ;; `recur` cannot sit in a `cond` test, so the comparison is hoisted
+        ;; into a `let` binding instead.
+        ok? (fn [p]
+              (loop [i 0]
+                (if (>= (+ i p) n)
+                  true
+                  (let [a (nth bc i)
+                        b (nth bc (+ i p))]
+                    (if (or (= \? a) (= \? b) (= a b))
+                      (recur (inc i))
+                      false)))))
+        cost (first (keep (fn [p] (when (ok? p) p)) (range 1 (inc n))))]
+    (println n)
+    (println cost)
+    0))

@@ -1,0 +1,35 @@
+(ns day4b-check)
+
+;; Validate the part-2 rule against the example on the page (expect 16).
+;; The example document is given with newlines; strip them and find the
+;; smallest valid period.
+
+(def doc "rro??\n?g\n?g???\n??r?????\n??g?\n??\nyy?v?o\n???v\nb?g??\n?y??v?or\n????r?o\n??\n?????\n?r??v?r")
+
+(def bc (apply str (re-seq #"[^\r\n]+" doc)))
+(println :len (count bc))
+(println :bc bc)
+
+;; Period p is valid iff for every i, positions i and i+p that are both known
+;; agree. (Equivalently: no two known positions in the same residue class mod p
+;; disagree.)
+(defn valid? [bc p]
+  (let [n (count bc)]
+    (loop [i 0]
+      (cond
+        (>= i n) true
+        (= \? (nth bc i)) (recur (inc i))
+        :else (let [j (+ i p)]
+                (if (>= j n)
+                  true
+                  (let [ch (nth bc i) other (nth bc j)]
+                    (cond
+                      (= \? other) (recur (inc i))
+                      (= ch other) (recur (inc i))
+                      :else false))))))))
+
+(defn cost [bc]
+  (let [n (count bc)]
+    (first (keep (fn [p] (when (valid? bc p) p)) (range 1 (inc n))))))
+
+(println :cost (cost bc) "(want 16)")
