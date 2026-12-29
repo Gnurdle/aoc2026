@@ -1,0 +1,30 @@
+(ns day4hist)
+
+;; Sanity pass over the real list: how many barcodes, how many cost each, and
+;; confirm every character is a colour or '?'.
+(def bcs (->> (slurp "data/day4.txt") (re-seq #"[^\r\n]+") vec))
+
+(defn cost [bc]
+  (let [n (count bc)
+        ok? (fn [p]
+              (loop [i 0 m {}]
+                (if (>= i n)
+                  true
+                  (let [ch (nth bc i)]
+                    (if (= \? ch)
+                      (recur (inc i) m)
+                      (let [r (mod i p)
+                            prev (m r)]
+                        (cond
+                          (nil? prev) (recur (inc i) (assoc m r ch))
+                          (= prev ch) (recur (inc i) m)
+                          :else false)))))))]
+    (first (keep (fn [p] (when (ok? p) p)) (range 1 (inc n))))))
+
+(println :barcodes (count bcs))
+;; NB \r is the carriage-return escape in jank, so the letter r must be
+;; written (str \r) inside a set literal.
+(println :bad-chars (vec (set (remove #{"r" "?" "o" "y" "g" "b" "v"}
+                                      (map str (apply concat (map seq bcs)))))))
+(println :costs (frequencies (map cost bcs)))
+(println :total (reduce + (map cost bcs)))
