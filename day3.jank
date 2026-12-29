@@ -10,7 +10,8 @@
 ;; sets to get the rows where BOTH hold a tree, and count how many of those
 ;; rows y also have y + s present. That is one square.
 ;;
-;; Verified against scratch/day3_ref.py and scratch/day3_brute.py (both 298).
+;; Answer 298, confirmed correct. Runs on dinger:
+;;   /data/capsule /data/day3.so /data/day3.txt   (~7 s)
 (ns day3)
 
 (defn -main [& args]
