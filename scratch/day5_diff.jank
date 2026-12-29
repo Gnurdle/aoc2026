@@ -1,0 +1,77 @@
+(ns day5-diff)
+
+;; Find WHERE the string-based and integer-based solvers disagree.
+;; Both expand level by level; print each level from both and diff.
+
+;; ---- string version (as in day5.jank) ----
+(defn sb [b]
+  (cond
+    (= b "oct")
+    (fn [s] (if (= "0" s) "0"
+              (loop [v (parse-long s) acc ""]
+                (if (== v 0) (if (= "" acc) "0" acc)
+                    (recur (quot v 8) (str (mod v 8) acc))))))
+    (= b "bksp") (fn [s] (let [n (count s)] (if (<= n 1) "0" (subs s 0 (dec n)))))
+    (= \* (nth b 0)) (let [a (parse-long (subs b 1))] (fn [s] (str (* (parse-long s) a))))
+    (= \/ (nth b 0)) (let [a (parse-long (subs b 1))] (fn [s] (str (quot (parse-long s) a))))
+    (and (>= (count b) 4) (= \- (nth b 1)))
+    (let [a (nth b 0) to (nth b 3)]
+      (fn [s] (apply str (map (fn [ch] (if (= ch a) to ch)) (seq s)))))
+    :else (let [a (nth b 0)] (fn [s] (if (= "0" s) (str a) (str s a))))))
+
+;; ---- integer version (as in day5-alt.jank) ----
+(defn digits-of [n] (if (== n 0) [0]
+                      (loop [v n acc []] (if (== v 0) acc (recur (quot v 10) (conj acc (mod v 10)))))))
+(defn rebuild [ds]
+  (loop [d ds acc 0 place 1]
+    (if (empty? d) acc (recur (rest d) (+ acc (* (first d) place)) (* place 10)))))
+;; [oct]: the digits of the OCTAL representation, read back as base 10.
+;; 123 -> octal 173 -> displayed 173.
+(defn oct-button [n]
+  (let [od (if (== n 0)
+             [0]
+             (loop [v n acc []]
+               (if (== v 0) acc (recur (quot v 8) (conj acc (mod v 8))))))]
+    (rebuild od)))
+
+(defn ib [b]
+  (cond
+    (= b "oct") (fn [n] (oct-button n))
+    (= b "bksp") (fn [n] (quot n 10))
+    (= \* (nth b 0)) (let [a (parse-long (subs b 1))] (fn [n] (* n a)))
+    (= \/ (nth b 0)) (let [a (parse-long (subs b 1))] (fn [n] (quot n a)))
+    (and (>= (count b) 4) (= \- (nth b 1)))
+    (let [a (parse-long (str (nth b 0))) to (parse-long (str (nth b 3)))]
+      (fn [n] (rebuild (map (fn [x] (if (== x a) to x)) (digits-of n)))))
+    :else (let [a (parse-long (str (nth b 0)))]
+            (fn [n] (if (== n 0) a (+ (* n 10) a))))))
+
+(def doc (slurp "data/day5.txt"))
+(def specs (->> (re-seq #"\[[^\]]+\]|\S+" doc)
+                (map (fn [t] (if (and (> (count t) 1) (= \[ (nth t 0)))
+                               (subs t 1 (dec (count t))) t)))
+                (remove (fn [t] (= "" t))) vec))
+(println :buttons specs)
+
+(def sf (map sb specs))
+(def if_ (map ib specs))
+(defn sstep [vals] (into #{} (mapcat (fn [f] (map f vals)) sf)))
+(def istep (fn [vals] (into #{} (mapcat (fn [f] (map f vals)) if_))))
+
+(def s0 #{"0"})
+(def i0 #{0})
+(def s1 (sstep s0)) (def i1 (istep i0))
+(println :L1 str (vec (sort (map parse-long s1))) " int" (vec (sort i1)))
+
+(def s2 (sstep s1)) (def i2 (istep i1))
+(println :L2-only-str (vec (sort (remove (fn [v] (contains? i2 v)) (map parse-long s2)))))
+(println :L2-only-int (vec (sort (remove (fn [v] (contains? s2 (str v))) i2))))
+
+(def s3 (sstep s2))
+(def i3 (istep i2))
+(def sseen (into #{"0"} (concat s1 s2 s3)))
+(def iseen (into #{0} (concat i1 i2 i3)))
+(println :str-count (count sseen) :str-sum (reduce + (map parse-long sseen)))
+(println :int-count (count iseen) :int-sum (reduce + iseen))
+(println :only-str (vec (sort (remove (fn [v] (contains? iseen v)) (map parse-long sseen)))))
+(println :only-int (vec (sort (remove (fn [v] (contains? sseen (str v))) iseen))))

@@ -15,13 +15,32 @@
 ;; replace, octal, backspace) are natural on strings, and the arithmetic ones
 ;; (multiply, divide) go through parse-long only when needed.
 ;;
-;; Input file: one button per line, e.g. 9 / *9 / /2 / 1->9 / oct / bksp
+;; Input file: buttons separated by whitespace and/or newlines, with or
+;; without the surrounding brackets. Both of these are accepted:
+;;
+;;   [9] [*9] [/2] [1->9] [oct] [bksp]
+;;
+;;   9
+;;   *9
+;;   /2
 ;;
 ;; Validated against the puzzle's worked example (sum 4268) -- see
 ;; scratch/day5_check.jank.
 ;;
 ;; Usage: /data/capsule /data/day5.so /data/day5.txt
 (ns day5)
+
+(defn parse-btns
+  ;; Split a button document into bare button specs. Tolerates the bracketed
+  ;; form used by the puzzle text and the bare one-per-line form.
+  [doc]
+  (->> (re-seq #"\[[^\]]+\]|\S+" doc)
+       (map (fn [t] (if (and (> (count t) 1)
+                             (= \[ (nth t 0)))
+                      (subs t 1 (dec (count t)))
+                      t)))
+       (remove (fn [t] (= "" t)))
+       vec))
 
 (defn parse-btn
   ;; -> a fn [s] -> next string for button spec b
@@ -66,7 +85,7 @@
 (defn -main [& args]
   (let [path (or (first args) "/data/day5.txt")
         btns (->> (slurp path)
-                  (re-seq #"[^\r\n]+")
+                  parse-btns
                   (map parse-btn)
                   vec)
         step (fn [vals] (into #{} (mapcat (fn [f] (map f vals)) btns)))

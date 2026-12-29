@@ -25,8 +25,35 @@ oracle. No Python cross-checks -- that was a detour the owner called out.
 | 3  | 298      | confirmed (Foggy Forest) |
 | 4  | 8005     | CONFIRMED by owner (Perilous Pier, part 1) |
 | 4b | 1965     | CONFIRMED by owner (Perilous Pier, part 2) |
+| 5  | 14771    | part 1 -- awaiting owner verification |
 
-TODO: part 2 for days 1-3; day 4 part 2 done.
+TODO: part 2 for days 1-3, 5; day 4 part 2 done.
+
+## Day 5: Rhythmic Factory -- 14771
+
+Buttons: [bksp] [0->3] [*6] [7] [oct] [*8] [1] [1->9] [/2]
+BFS to depth 3 from 0, 88 distinct values, sum **14771**. Verified on dinger
+(3.1 s).
+
+Values are held as STRINGS: append / replace / oct / bksp are natural string
+ops, and only * and / need parse-long. Input parsing tolerates both the
+bracketed puzzle form and bare one-per-line.
+
+Validated on the page's worked example first: 22 values, sum 4268, values
+matching the page's list exactly.
+
+### The 14771-vs-14458 detour (keep the lesson)
+
+I wrote a second solver holding values as INTEGERS to cross-check, and it
+disagreed (88/14771 vs 82/14458). The bug was in the INTEGER version:
+`digits-of` returns least-significant-first (`10 -> [0 1]`) but `rebuild`
+reversed before accumulating, so it didn't even round-trip a plain number
+(`rebuild [0 1]` = 1, `rebuild [9 3]` = 93) and `0->3` on 10 gave 31 instead
+of 30. Fixed by not reversing. After the fix all nine buttons agree on every
+probe and both solvers return 88 / 14771 with an empty symmetric difference.
+
+Lesson: when two implementations disagree, the disagreement is not evidence
+that one is right -- localise it per-operation before trusting either.
 
 ## Day 4 Part 2 -- 1965 (confirmed)
 

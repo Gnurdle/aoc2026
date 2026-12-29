@@ -1,0 +1,53 @@
+(ns day5-iso)
+
+;; Isolate which BUTTON makes the string and integer versions disagree,
+;; by applying each button to a spread of values and comparing.
+
+;; ---- string semantics (day5.jank) ----
+(defn sb [b]
+  (cond
+    (= b "oct")
+    (fn [s] (if (= "0" s) "0"
+              (loop [v (parse-long s) acc ""]
+                (if (== v 0) (if (= "" acc) "0" acc)
+                    (recur (quot v 8) (str (mod v 8) acc))))))
+    (= b "bksp") (fn [s] (let [n (count s)] (if (<= n 1) "0" (subs s 0 (dec n)))))
+    (= \* (nth b 0)) (let [a (parse-long (subs b 1))] (fn [s] (str (* (parse-long s) a))))
+    (= \/ (nth b 0)) (let [a (parse-long (subs b 1))] (fn [s] (str (quot (parse-long s) a))))
+    (and (>= (count b) 4) (= \- (nth b 1)))
+    (let [a (nth b 0) to (nth b 3)]
+      (fn [s] (apply str (map (fn [ch] (if (= ch a) to ch)) (seq s)))))
+    :else (let [a (nth b 0)] (fn [s] (if (= "0" s) (str a) (str s a))))))
+
+;; ---- integer semantics (day5-alt.jank) ----
+(defn digits-of [n] (if (== n 0) [0]
+                      (loop [v n acc []] (if (== v 0) acc (recur (quot v 10) (conj acc (mod v 10)))))))
+(defn rebuild [ds]
+  (loop [d ds acc 0 place 1]
+    (if (empty? d) acc (recur (rest d) (+ acc (* (first d) place)) (* place 10)))))
+(defn oct-button [n]
+  (let [od (if (== n 0) [0]
+             (loop [v n acc []] (if (== v 0) acc (recur (quot v 8) (conj acc (mod v 8))))))]
+    (rebuild od)))
+(defn ib [b]
+  (cond
+    (= b "oct") (fn [n] (oct-button n))
+    (= b "bksp") (fn [n] (quot n 10))
+    (= \* (nth b 0)) (let [a (parse-long (subs b 1))] (fn [n] (* n a)))
+    (= \/ (nth b 0)) (let [a (parse-long (subs b 1))] (fn [n] (quot n a)))
+    (and (>= (count b) 4) (= \- (nth b 1)))
+    (let [a (parse-long (str (nth b 0))) to (parse-long (str (nth b 3)))]
+      (fn [n] (rebuild (map (fn [x] (if (== x a) to x)) (digits-of n)))))
+    :else (let [a (parse-long (str (nth b 0)))]
+            (fn [n] (if (== n 0) a (+ (* n 10) a))))))
+
+(def btns ["bksp" "0->3" "*6" "7" "oct" "*8" "1" "1->9" "/2"])
+(def probes ["0" "1" "3" "7" "9" "10" "12" "30" "39" "100" "511" "701"])
+
+(doseq [b btns]
+  (let [f (sb b) g (ib b)
+        diffs (filter (fn [p]
+                        (let [sv (f p) iv (g (parse-long p))]
+                          (not= (parse-long sv) iv)))
+                      probes)]
+    (println b "differs-at:" (vec diffs))))

@@ -1,0 +1,72 @@
+(ns day5-alt)
+
+;; Second formulation of Day 5, structurally different from day5.jank.
+;; day5.jank holds values as STRINGS and does digit ops on strings.
+;; This one holds values as INTEGERS and does the digit ops via arithmetic
+;; (octal by repeated mod/div, backspace by quot 10, replace by walking digits),
+;; so a shared bug in the string handling cannot produce the same answer twice.
+
+(defn octal-digits [n]
+  (if (== n 0)
+    [0]
+    (loop [v n acc []]
+      (if (== v 0) acc (recur (quot v 10) (conj acc (mod v 10)))))))
+
+;; Note: [oct] produces the DECIMAL LOOKALIKE of the octal representation
+;; (123 -> 173), i.e. read the octal digits as a base-10 number.
+(defn oct-button [n]
+  (let [ds (octal-digits n)
+        m (count ds)]
+    (loop [i 0 acc 0]
+      (if (== i m) acc (recur (inc i) (+ (* acc 10) (nth ds i)))))))
+
+(defn append-btn [n a]
+  (if (== n 0) a (+ (* n 10) a)))
+
+(defn replace-btn [n a b]
+  (let [ds (if (== n 0) [0] (octal-digits n))]
+    0))
+
+;; Simpler: keep the digit list around and rebuild.
+(defn digits-of [n] (if (== n 0) [0] (loop [v n acc []] (if (== v 0) acc (recur (quot v 10) (conj acc (mod v 10)))))))
+
+;; digits-of yields LEAST-significant first, so do NOT reverse here: pair
+;; each digit with an ascending place value.
+(defn rebuild [ds]
+  (loop [d ds acc 0 place 1]
+    (if (empty? d) acc (recur (rest d) (+ acc (* (first d) place)) (* place 10)))))
+
+(defn replace-digits [n a b]
+  (rebuild (map (fn [x] (if (== x a) b x)) (digits-of n))))
+
+(defn parse-btn [b]
+  (cond
+    (= b "oct") (fn [n] (oct-button n))
+    (= b "bksp") (fn [n] (quot n 10))
+    (= \* (nth b 0)) (let [a (parse-long (subs b 1))] (fn [n] (* n a)))
+    (= \/ (nth b 0)) (let [a (parse-long (subs b 1))] (fn [n] (quot n a)))
+    (and (>= (count b) 4) (= \- (nth b 1)))
+    ; NB jank cannot subtract chars; parse a one-char string instead.
+    (let [a (parse-long (str (nth b 0))) to (parse-long (str (nth b 3)))]
+      (fn [n] (replace-digits n a to)))
+    :else
+    (let [a (parse-long (str (nth b 0)))] (fn [n] (append-btn n a)))))
+
+(def doc (slurp "data/day5.txt"))
+(def specs (->> (re-seq #"\[[^\]]+\]|\S+" doc)
+                (map (fn [t] (if (and (> (count t) 1) (= \[ (nth t 0)))
+                               (subs t 1 (dec (count t))) t)))
+                (remove (fn [t] (= "" t)))
+                vec))
+(println :buttons specs)
+
+(def fs (map parse-btn specs))
+(defn step [vals] (into #{} (mapcat (fn [f] (map f vals)) fs)))
+
+(def l1 (step #{0}))
+(def l2 (step l1))
+(def l3 (step l2))
+(def seen (into #{0} (concat l1 l2 l3)))
+
+(println :count (count seen))
+(println :sum (reduce + seen))
